@@ -36,8 +36,9 @@ directory. See [Configuration](configuration.md) for the other settings.
 
 ## Docker image
 
-`Dockerfile` is built from the repository root and contains the service and
-pydegas from the same checkout; rebuild it after changing either:
+The image builds degas-api from `libs/degas-api/` and installs pydegas 0.0.1
+from PyPI, as pinned in `libs/degas-api/uv.lock`. Build it from the repository
+root:
 
 ```bash
 docker build -f libs/degas-api/Dockerfile -t degas-api .

@@ -139,9 +139,13 @@ jobs:
       - name: Download the DeGAS reference at the submodule commit
         working-directory: .
         run: |
-          commit="$(git ls-tree --object-only HEAD reference/DeGAS)"
-          mkdir -p reference/DeGAS
-          curl -fsSL "https://github.com/frarandone/DeGAS/archive/${commit}.tar.gz" | tar -xz --strip-components=1 -C reference/DeGAS
+          # The artifact branches bundle the reference as a plain directory;
+          # only a submodule has to be downloaded.
+          if [ "$(git ls-tree --format='%(objecttype)' HEAD reference/DeGAS)" = commit ]; then
+            commit="$(git ls-tree --object-only HEAD reference/DeGAS)"
+            mkdir -p reference/DeGAS
+            curl -fsSL "https://github.com/frarandone/DeGAS/archive/${commit}.tar.gz" | tar -xz --strip-components=1 -C reference/DeGAS
+          fi
           test -f reference/DeGAS/src/libSOGA.py
 
       - name: Install uv and Python ${{ matrix.python }}

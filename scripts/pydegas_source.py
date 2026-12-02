@@ -3,6 +3,7 @@
 import importlib.metadata
 import json
 
+
 dist = importlib.metadata.distribution("pydegas")
 direct_url = dist.read_text("direct_url.json")
 if direct_url is None:

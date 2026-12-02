@@ -21,6 +21,19 @@ COPY libs/degas-api /build/degas-api
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
+# pydegas comes from PyPI (0.0.1, pinned in uv.lock) by default. With
+# --build-arg PYDEGAS_SOURCE=archive it is replaced by the source in
+# libs/pydegas; its dependencies are the ones already installed from uv.lock.
+ARG PYDEGAS_SOURCE=pypi
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=libs/pydegas,target=/build/pydegas,rw \
+    case "$PYDEGAS_SOURCE" in \
+      pypi) ;; \
+      archive) uv pip install --python /opt/venv/bin/python --no-deps \
+                 --reinstall-package pydegas /build/pydegas ;; \
+      *) echo "PYDEGAS_SOURCE must be pypi or archive" >&2; exit 1 ;; \
+    esac
+
 FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS runtime
 
 ENV PATH="/opt/venv/bin:$PATH"

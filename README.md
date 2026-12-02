@@ -5,7 +5,7 @@ Library and a Web Application for Sample-Free Gradient-Based Optimization of
 Probabilistic Programs* (Merttürk, Randone).
 
 - **Paper submission number (EasyChair):** 4289
-- **Artifact (permanent link):** `TODO: Zenodo DOI`
+- **Artifact (permanent link):** 10.5281/zenodo.23772980
 - **Source repository:** https://github.com/degas-tool/pydegas
 - **Badges applied for:** Functional, Available, **Reusable**
 - **Tested on:** see [Tested platforms](#tested-platforms)
@@ -19,7 +19,7 @@ Probabilistic Programs* (Merttürk, Randone).
 | `libs/degas-ui/dist/` | the frontend, prebuilt, so that the web application runs without Node.js |
 | `reference/DeGAS/` | the reference implementation of DeGAS (`frarandone/DeGAS`, revision `ee6fa12`), used as oracle for the differential tests |
 | `examples/insulin_pump.py` | running example of the paper (Fig. 1, Listing 1.1) |
-| `scripts/` | `smoke_test.sh`, `replicate.sh`, `case_studies.py`, `compare_insulin.py` (with the reference run `insulin_pump_reference.json`), `setup_venv.sh`, `web_app.sh`, `web_app_local.sh` |
+| `scripts/` | `smoke_test.sh`, `replicate.sh`, `case_studies.py`, `compare_insulin.py` (with the reference run `insulin_pump_reference.json`), `setup_venv.sh`, `web_app.sh`, `web_app_local.sh` (with `pydegas_source.py`) |
 | `Makefile` | one-command shortcuts for all steps below |
 | `Dockerfile.artifact` | image for the library experiments (linux/amd64 and linux/arm64) |
 | `compose.yaml`, `compose.local.yaml` | Docker Compose files of the web application |
@@ -48,6 +48,7 @@ is preinstalled on the VM and on macOS with the Xcode command line tools.
 | smoke test | `make smoke` | `make smoke-venv` |
 | reproduce the results | `make replicate` | `make replicate-venv` |
 | web application | `make webapp-docker`, `make webapp-docker-down` | `make webapp` (stop with Ctrl+C) |
+| web application with `libs/pydegas` instead of PyPI | `make webapp-docker-archive` | `make webapp-archive` |
 | clean up | `make clean-docker` | `make clean` |
 
 `make clean` removes what the steps without Docker create in this directory
@@ -147,10 +148,22 @@ API documentation is served at http://localhost:3000/docs.
 In both cases the browser loads the code editor (Monaco) from
 `cdn.jsdelivr.net`, so it needs network access.
 
-Note: degas-api installs `pydegas` 0.0.1 from PyPI (see
-`libs/degas-api/uv.lock`) instead of using `libs/pydegas/`. The two are the
-same code: the Python files of the PyPI wheel are identical to
-`libs/pydegas/src/pydegas`.
+By default, degas-api installs `pydegas` 0.0.1 from PyPI (see
+`libs/degas-api/uv.lock`), as in the deployment of degas.dev, instead of using
+`libs/pydegas/`. The two are the same code: the Python files of the PyPI wheel
+are identical to `libs/pydegas/src/pydegas`. To run the web application only
+from the code in this archive, start it with `PYDEGAS_SOURCE=archive`:
+
+```bash
+make webapp-archive               # without Docker; or: PYDEGAS_SOURCE=archive bash scripts/web_app_local.sh
+make webapp-docker-archive        # with Docker;    or: PYDEGAS_SOURCE=archive bash scripts/web_app.sh up
+```
+
+This installs `libs/pydegas/` in place of the PyPI release; all other
+dependencies keep the versions of `libs/degas-api/uv.lock`. Both scripts print
+where the pydegas in use comes from, `pydegas 0.0.1 from PyPI` or
+`pydegas 0.0.1 from file:///...`. The next start without the option goes back
+to the PyPI release.
 
 To reproduce Fig. 3:
 
@@ -210,6 +223,7 @@ interactively; `uv add pydegas` installs the released version from PyPI.
 | TACAS 2027 VM (`TACAS27-AEC-arm64.ova`, Zenodo 10.5281/zenodo.23472158, default 2 CPUs and 8 GB) in VirtualBox 7.2.22 on the same MacBook Pro, user `tacas` | Ubuntu 26.04.1 LTS (system Python 3.14.4; no Docker, no `just`) | arm64 | archive unpacked in `/home/tacas`; `make venv` (`setup_venv.sh` installs uv 0.13.5, which downloads Python 3.12.15), `make smoke-venv`, `make replicate-venv`, `make webapp` | installation 39 s, smoke test 20 s, full `replicate.sh` 17 minutes: A `143 True 0.7830323576927185 {'gTh': 128.6864776611328, 'uHigh': 15.026304244995117}` (584 s), `compare_insulin.py` `1.89e-05` (loss) and `8.31e-06` (parameters); B `155 passed`; C traces identical (`0.00e+00`). Web application: UI served at http://localhost:3000; the InsulinPump example sent to the WebSocket API converged after 145 steps at `gTh` 128.595, `uHigh` 14.985, as in Appendix D (65 s) |
 | the same MacBook Pro, natively | macOS 26.6.2 | arm64 | `web_app_local.sh` (no Docker), Python 3.12 from uv | web application served (on port 3101 via `DEGAS_API_PORT`); the InsulinPump example sent to the WebSocket API converged after 145 steps at `gTh` 128.595, `uHigh` 14.985, as in Appendix D (70 s) |
 | the same MacBook Pro with Docker Desktop 4.22.0 | macOS 26.6.2 | arm64 | `make webapp-docker`, Docker Compose 2.20.2, PyTorch 2.12.0+cpu | the InsulinPump example run from the web interface at http://localhost:3000 converged after 145 steps at `gTh` 128.595, `uHigh` 14.985, as in Appendix D (165 s) |
+| Laptop with Intel Core i7-1165G7 (8 threads), 16 GB; Docker Desktop 4.55.0 (WSL 2 backend, engine 29.1.3), commands run in WSL 2 Ubuntu | Windows 11 (build 26200) | amd64 | `make webapp-docker-archive` and `make webapp-docker`, Docker Compose 2.40.3 | both variants served at http://localhost:3000, the API reporting `pydegas 0.0.1 from file:///build/pydegas` and `pydegas 0.0.1 from PyPI` respectively; the InsulinPump example run from the web interface converged as in Appendix D |
 
 ## License
 

@@ -3,7 +3,8 @@
 # the TACAS VM) on http://localhost:3000 (another port: DEGAS_API_PORT=3001):
 # degas-api serves the prebuilt UI in libs/degas-ui/dist and runs without the
 # Redis-backed rate limit. Needs network access the first time. Stop it with
-# Ctrl+C.
+# Ctrl+C. PYDEGAS_SOURCE=archive uses libs/pydegas instead of pydegas 0.0.1
+# from PyPI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -20,7 +21,13 @@ export DEGAS_API_OPTIMIZATION_LIMITS__MAX_KMAX=1000
 export DEGAS_API_OPTIMIZATION_LIMITS__MAX_RUN_SECONDS=3600
 
 cd libs/degas-api
-uv sync --frozen --python 3.12
+uv sync --frozen --python 3.12   # also restores pydegas from PyPI after an archive run
+case "${PYDEGAS_SOURCE:-pypi}" in
+  pypi) ;;
+  archive) uv pip install --no-deps --reinstall-package pydegas ../pydegas ;;
+  *) echo "PYDEGAS_SOURCE must be pypi or archive" >&2; exit 2 ;;
+esac
+uv run --frozen --no-sync python ../../scripts/pydegas_source.py
 uv run --frozen --no-sync degas-api migrate
 url="http://localhost:$DEGAS_API_PORT"
 echo "open $url (API documentation: $url/docs); stop with Ctrl+C"

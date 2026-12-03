@@ -44,6 +44,10 @@ root:
 docker build -f libs/degas-api/Dockerfile -t degas-api .
 ```
 
+With `--build-arg PYDEGAS_SOURCE=archive` the image uses the pydegas source in
+`libs/pydegas/` instead of the PyPI release; the other dependencies stay as
+locked.
+
 The image has no uv. Its entrypoint is `degas-api`, run as a non-root user;
 the default command is `serve --host 0.0.0.0 --port 8000 --workers 1`, and
 sessions are stored in `/data/sessions.db` (`DEGAS_API_DB_PATH`). Migrate the

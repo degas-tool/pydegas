@@ -3,7 +3,7 @@
 IMAGE := pydegas-artifact
 VENV := $(CURDIR)/libs/pydegas/.venv/bin
 
-.PHONY: image smoke replicate venv smoke-venv replicate-venv webapp webapp-docker webapp-docker-down clean clean-docker
+.PHONY: image smoke replicate venv smoke-venv replicate-venv webapp webapp-archive webapp-docker webapp-docker-archive webapp-docker-down clean clean-docker
 
 image:
 	docker build -f Dockerfile.artifact -t $(IMAGE) .
@@ -27,8 +27,14 @@ replicate-venv: venv
 webapp:
 	bash scripts/web_app_local.sh
 
+webapp-archive:
+	PYDEGAS_SOURCE=archive bash scripts/web_app_local.sh
+
 webapp-docker:
 	bash scripts/web_app.sh up
+
+webapp-docker-archive:
+	PYDEGAS_SOURCE=archive bash scripts/web_app.sh up
 
 webapp-docker-down:
 	bash scripts/web_app.sh down

@@ -24,7 +24,7 @@ cd libs/degas-api
 uv sync --frozen --python 3.12   # also restores pydegas from PyPI after an archive run
 case "${PYDEGAS_SOURCE:-pypi}" in
   pypi) ;;
-  archive) uv pip install --no-deps --reinstall-package pydegas ../pydegas ;;
+  archive) uv pip install --python .venv/bin/python --no-deps --reinstall-package pydegas ../pydegas ;;
   *) echo "PYDEGAS_SOURCE must be pypi or archive" >&2; exit 2 ;;
 esac
 uv run --frozen --no-sync python ../../scripts/pydegas_source.py
